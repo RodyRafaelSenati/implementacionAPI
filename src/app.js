@@ -1,6 +1,5 @@
 const express = require('express');
 const cors = require('cors');
-const { connectDB } = require('./config/db');
 
 require('dotenv').config();
 
@@ -8,11 +7,12 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
-
-connectDB();
+app.use(express.urlencoded({ extended: true }));
 
 // rutas
 app.use('/api/users', require('./routes/userRoutes'));
+app.use('/auth', require('./routes/authRoutes'));
+app.use('/api/items', require('./routes/itemRoutes'));
 
 app.get('/', (req, res) => {
     res.send("API funcionando 🚀");

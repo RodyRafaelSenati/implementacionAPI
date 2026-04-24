@@ -1,0 +1,12 @@
+Funcionalidad	Método	Ruta Correcta	Requiere Token
+Registro	POST	/auth/register	No
+Login	POST	/auth/login	No
+Listar Ítems	GET	/api/items	Sí
+Crear Ítem	POST	/api/items	Sí
+Actualizar Ítem	PUT	/api/items/:id	Sí
+Eliminar Ítem	DELETE	/api/items/:id	Sí
+
+Nota: No olvides que para todas las rutas que empiezan con 
+/api/items, debes incluir el Token en la pestaña Auth -> Bearer 
+de Thunder Client, de lo contrario recibirás un error 403 Forbidden 
+(Token requerido).

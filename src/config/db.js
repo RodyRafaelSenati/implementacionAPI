@@ -24,6 +24,9 @@ const poolPromise = new sql.ConnectionPool(config)
         console.log("Conectado a SQL Server (Pool)");
         return pool;
     })
-    .catch(err => console.log("Error DB:", err));
+    .catch(err => {
+        console.error("Error crítico en la conexión a Somee:", err.message);
+        throw err; // Esto permite que el try/catch del controlador capture el error
+    });
 
 module.exports = { sql, poolPromise };

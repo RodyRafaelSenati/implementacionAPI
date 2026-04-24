@@ -11,18 +11,40 @@ const getUsers = async (req, res) => {
 };
 
 const createUser = async (req, res) => {
-    const { nombre, email } = req.body;
+    const { nombre, email } = req.body || {};
+
+    if (!nombre || !email) {
+        return res.status(400).json({ error: "Nombre y email son requeridos" });
+    }
 
     try {
-        await sql.query`
-            INSERT INTO Users (nombre, email)
-            VALUES (${nombre}, ${email})
-        `;
+        const pool = await poolPromise;
+        const result = await pool.request()
+            .input('nombre', sql.NVarChar, nombre)
+            .input('email', sql.NVarChar, email)
+            .query("INSERT INTO Users (nombre, email) OUTPUT INSERTED.* VALUES (@nombre, @email)");
 
-        res.json({ message: "Usuario creado" });
+        res.json({ message: "Usuario creado", user: result.recordset[0] });
     } catch (error) {
         res.status(500).json({ error: error.message });
     }
 };
 
-module.exports = { getUsers, createUser };
+const deleteUser = async (req, res) => {
+    const { id } = req.params;
+    try {
+        const pool = await poolPromise;
+        const result = await pool.request()
+            .input('id', sql.Int, id)
+            .query("DELETE FROM Users WHERE id = @id");
+
+        if (result.rowsAffected[0] === 0) {
+            return res.status(404).json({ message: "Usuario no encontrado" });
+        }
+        res.json({ message: "Usuario eliminado correctamente" });
+    } catch (error) {
+        res.status(500).json({ error: error.message });
+    }
+};
+
+module.exports = { getUsers, createUser, deleteUser };
